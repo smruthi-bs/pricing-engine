@@ -1,0 +1,7 @@
+﻿fastapi
+uvicorn[standard]
+psycopg[binary]
+pydantic
+pytest
+hypothesis
+httpx

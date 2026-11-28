@@ -1,6 +1,8 @@
 # docker compose up --build
 #   http://localhost:8088  -> nginx, round-robin over both replicas
 #   (override host ports if busy: $env:LB_PORT=9090; $env:DB_PORT=5434)
+#   tuning: $env:WORKERS=8 (processes per replica); $env:PRICING_MAX_NODES=400 (search budget)
+#   keep 2 x WORKERS x DB_POOL under Postgres max_connections (100)
 #   http://localhost:8001  -> replica app1 directly
 #   http://localhost:8002  -> replica app2 directly
 #   localhost:5433         -> Postgres (host port 5433 to avoid clashing with a local install)
@@ -34,6 +36,9 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/pricing
       REPLICA_ID: app1
+      WORKERS: ${WORKERS:-2}
+      PRICING_MAX_NODES: ${PRICING_MAX_NODES:-400}
+      DB_POOL: ${DB_POOL:-5}
     ports:
       - "8001:8000"
 
@@ -42,6 +47,9 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/pricing
       REPLICA_ID: app2
+      WORKERS: ${WORKERS:-2}
+      PRICING_MAX_NODES: ${PRICING_MAX_NODES:-400}
+      DB_POOL: ${DB_POOL:-5}
     ports:
       - "8002:8000"
 

@@ -1,0 +1,27 @@
+Pricing profile: 100 carts x 30 lines, 500 rules (node budget 400, Windows AMD64, Python 3.10.12)
+latency with profiler on: p50 150.4 ms, p95 681.5 ms, max 2092.7 ms; truncated 53/100
+
+Top 15 functions by cumulative time:
+         23666383 function calls (23571420 primitive calls) in 24.186 seconds
+
+   Ordered by: cumulative time
+   List reduced from 117 to 15 due to restriction <15>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      100    0.086    0.001   24.302    0.243 pricer.py:15(price_cart)
+      100    0.001    0.000   22.407    0.224 optimizer.py:171(solve)
+19738/100    0.457    0.000   22.404    0.224 optimizer.py:190(_dfs)
+    19705    0.483    0.000   20.613    0.001 optimizer.py:220(_leaf)
+    93831    6.040    0.000   11.777    0.000 optimizer.py:340(_evaluate)
+     4757    4.623    0.001   10.295    0.002 optimizer.py:261(_leaf_decomposed)
+  1677709    1.833    0.000    3.033    0.000 rules.py:391(order_discount)
+   941585    1.087    0.000    2.126    0.000 {built-in method builtins.sorted}
+      100    0.200    0.002    1.366    0.014 optimizer.py:74(__init__)
+  3886530    1.133    0.000    1.133    0.000 optimizer.py:51(rank)
+   176974    0.395    0.000    0.956    0.000 optimizer.py:178(_claims)
+  1681011    0.691    0.000    0.691    0.000 rules.py:264(_round_bp)
+   328184    0.342    0.000    0.684    0.000 optimizer.py:368(<genexpr>)
+    12593    0.081    0.000    0.668    0.000 rules.py:339(generate_claims)
+    50918    0.272    0.000    0.661    0.000 {built-in method builtins.sum}
+
+

@@ -78,8 +78,10 @@ class Optimizer:
         self.rules = {r.id: r for r in [*unit_rules, *order_rules]}
         self.multi = sorted((r for r in unit_rules if r.type in MULTI_TYPES), key=rank)
         self.per_unit = sorted((r for r in unit_rules if r.type in PER_UNIT_TYPES), key=rank)
-        self.order = sorted(order_rules, key=rank)
         self.gross = cart.subtotal
+        # Thresholds are checked on the gross subtotal, which is fixed for the cart:
+        # order rules that cannot fire are dropped once here, not at every leaf.
+        self.order = sorted((r for r in order_rules if order_discount(r, self.gross, self.gross) > 0), key=rank)
 
         # Per-unit saving of each per-unit rule on each line (only where > 0).
         self.unit_saving: dict[str, dict[str, int]] = {}

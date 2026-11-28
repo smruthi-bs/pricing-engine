@@ -372,11 +372,16 @@ def generate_claims(rule: Rule, cart: Cart, remaining: dict[str, int]) -> list[C
     return sorted(claims, key=lambda c: (-c.saving, c.consumed))
 
 
-def order_discount(rule: Rule, subtotal: int) -> int:
-    """Discount an order-level rule gives on a (post item-discount) subtotal."""
-    if subtotal < rule.min_subtotal or subtotal <= 0:
+def order_discount(rule: Rule, gross_subtotal: int, net_subtotal: int) -> int:
+    """Discount from an order-level rule.
+
+    The spend threshold is checked on the gross subtotal (before item
+    discounts); the discount itself is taken from the net subtotal (after item
+    discounts) and never exceeds it. See design doc, assumptions.
+    """
+    if gross_subtotal < rule.min_subtotal or net_subtotal <= 0:
         return 0
-    d = rule.amount_off if rule.amount_off else _round_bp(subtotal, rule.percent_bp)
+    d = rule.amount_off if rule.amount_off else _round_bp(net_subtotal, rule.percent_bp)
     if rule.max_discount is not None:
         d = min(d, rule.max_discount)
-    return min(d, subtotal)
+    return min(d, net_subtotal)

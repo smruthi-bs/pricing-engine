@@ -118,9 +118,11 @@ def test_claims_are_deterministic():
 def test_order_threshold():
     r = parse_rule({"id": "O", "type": "order_threshold", "min_subtotal": 100000,
                     "percent": 10, "max_discount": 15000})
-    assert order_discount(r, 99999) == 0
-    assert order_discount(r, 100000) == 10000
-    assert order_discount(r, 500000) == 15000
+    assert order_discount(r, 99999, 99999) == 0
+    assert order_discount(r, 100000, 100000) == 10000
+    assert order_discount(r, 500000, 500000) == 15000
+    # threshold on gross, percent on net (after item discounts)
+    assert order_discount(r, 100000, 80000) == 8000
 
 
 def test_nth_visit_and_once_per_30_days():

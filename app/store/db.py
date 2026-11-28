@@ -78,7 +78,7 @@ def database_url() -> str:
 def get_pool() -> ConnectionPool:
     global _pool
     if _pool is None:
-        _pool = ConnectionPool(database_url(), min_size=2, max_size=int(os.environ.get("DB_POOL", "10")),
+        _pool = ConnectionPool(database_url(), min_size=1, max_size=int(os.environ.get("DB_POOL", "5")),
                                kwargs={"row_factory": dict_row}, open=True)
     return _pool
 

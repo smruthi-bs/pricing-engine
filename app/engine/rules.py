@@ -266,13 +266,29 @@ def _round_bp(amount: int, bp: int) -> int:
     return (amount * bp + BP_FULL // 2) // BP_FULL
 
 
+def _matching(cart: Cart, target: Target) -> list[tuple[str, int]]:
+    """Lines matching a target as (line_id, unit_price), cheapest first. Cached per cart."""
+    cache = cart.__dict__.get("_match_cache")
+    if cache is None:
+        cache = {}
+        object.__setattr__(cart, "_match_cache", cache)  # frozen dataclass: cache only
+    found = cache.get(target)  # by value: an id() can be reused after garbage collection
+    if found is None:
+        found = sorted(((ln.line_id, ln.unit_price) for ln in cart.lines
+                        if target.matches(ln.sku, ln.category)), key=lambda p: (p[1], p[0]))
+        cache[target] = found
+    return found
+
+
 def _pool(cart: Cart, remaining: dict[str, int], target: Target) -> list[tuple[str, int, int]]:
     """Free units matching target as (line_id, available, unit_price), cheapest first."""
-    pool = [(ln.line_id, remaining.get(ln.line_id, 0), ln.unit_price)
-            for ln in cart.lines
-            if remaining.get(ln.line_id, 0) > 0 and target.matches(ln.sku, ln.category)]
-    pool.sort(key=lambda p: (p[2], p[0]))
-    return pool
+    return [(lid, remaining[lid], price) for lid, price in _matching(cart, target)
+            if remaining.get(lid, 0) > 0]
+
+
+def rule_lines(rule: Rule, cart: Cart) -> tuple[str, ...]:
+    """Every line any of the rule's targets can touch (claims depend only on these)."""
+    return tuple(sorted({lid for t in rule.targets() for lid, _ in _matching(cart, t)}))
 
 
 def _multisets(pool: list[tuple[str, int, int]], k: int) -> Iterator[dict[str, int]]:

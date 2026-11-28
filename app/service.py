@@ -5,7 +5,9 @@ it with the database.
 """
 from __future__ import annotations
 
+import time
 import uuid
+from contextvars import ContextVar
 from dataclasses import replace
 
 from app.engine.pricer import price_cart
@@ -24,6 +26,10 @@ class ServiceError(Exception):
 
 _cache = VersionCache()
 
+# Time spent in the pure pricing engine for the current request (ms), so the
+# HTTP layer can report it separately from database time.
+price_ms: ContextVar[float] = ContextVar("price_ms", default=0.0)
+
 
 def _context_json(ctx: PricingContext) -> dict:
     return {"customer_id": ctx.customer_id, "visit_number_in_month": ctx.visit_number_in_month,
@@ -37,7 +43,9 @@ def _context_from_json(d: dict) -> PricingContext:
 
 def _price_and_save(conn, version: int, cart_json: dict, ctx: PricingContext) -> dict:
     index = _cache.get(conn, version)
+    t0 = time.perf_counter()
     result = price_cart(parse_cart(cart_json), index, ctx, version)
+    price_ms.set(price_ms.get() + (time.perf_counter() - t0) * 1000)
     quote_id = f"Q-{uuid.uuid4().hex[:12]}"
     quotes.save_quote(conn, quote_id, version, cart_json, _context_json(ctx), result)
     return {"quote_id": quote_id, **result}

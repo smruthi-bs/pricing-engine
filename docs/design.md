@@ -1,4 +1,4 @@
-﻿# Design: Promotion and Pricing Engine (P3)
+# Design: Promotion and Pricing Engine (P3)
 
 ## 1. The hard core
 

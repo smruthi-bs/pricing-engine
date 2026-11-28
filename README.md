@@ -118,7 +118,3 @@ harness/      generator, load, invariant checker, golden carts, greedy baseline
 tests/        unit, property-based and integration tests
 docs/design.md
 ```
-
-## Work log
-
-Worked 27 Nov 2026 21:15–21:50 IST and 28 Nov 09:50–21:30 IST; the gap in commits overnight is sleep.
